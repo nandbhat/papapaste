@@ -60,8 +60,9 @@ public final class ClipboardHistory {
             if opening {
                 guard var disk = store else { throw CocoaError(.fileNoSuchFile) }
                 var restored = try disk.load()
-                for i in restored.indices where restored[i].details.snippet && restored[i].source == "psst" {
-                    restored[i].source = "CocoPaste"
+                for i in restored.indices where restored[i].details.snippet &&
+                    (restored[i].source == "psst" || restored[i].source == "CocoPaste") {
+                    restored[i].source = "PapaPaste"
                 }
                 store = disk
                 couldNotOpen = false
@@ -281,7 +282,7 @@ public final class ClipboardHistory {
         }
         let key = id ?? UUID()
         let snippet = Clip(id: key, text: text, rtf: nil, html: nil, url: nil, image: nil, files: nil,
-                           source: "CocoPaste", bundleID: nil, copiedAt: now(), organization: details, revision: UUID())
+                           source: "PapaPaste", bundleID: nil, copiedAt: now(), organization: details, revision: UUID())
         clips.removeAll { $0.id == key }
         clips.insert(snippet, at: 0)
         trim()
@@ -316,7 +317,7 @@ public final class ClipboardHistory {
         if !isPaused && !clips.contains(where: { $0.details.snippet && $0.content == value }) {
             // A menu recopy must not bypass future exclusions for its original source.
             let original = clips.first { $0.content == value }
-            remember(value, source: original?.source ?? "CocoPaste", bundleID: original?.bundleID)
+            remember(value, source: original?.source ?? "PapaPaste", bundleID: original?.bundleID)
         }
         return true
     }

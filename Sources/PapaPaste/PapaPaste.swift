@@ -263,12 +263,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func updateIcon() {
         let image = history.isPaused
-            ? NSImage(systemSymbolName: "pause.circle", accessibilityDescription: "CocoPaste")
-            : Bundle.main.url(forResource: "CocoPaste-menu", withExtension: "png").flatMap { NSImage(contentsOf: $0) }
+            ? NSImage(systemSymbolName: "pause.circle", accessibilityDescription: "PapaPaste")
+            : Bundle.main.url(forResource: "PapaPaste-menu", withExtension: "png").flatMap { NSImage(contentsOf: $0) }
         image?.size = NSSize(width: 18, height: 18)
         image?.isTemplate = true
-        status.button?.image = image ?? NSImage(systemSymbolName: "clipboard", accessibilityDescription: "CocoPaste")
-        status.button?.toolTip = history.isPaused ? "CocoPaste — Capture paused" : "CocoPaste"
+        status.button?.image = image ?? NSImage(systemSymbolName: "clipboard", accessibilityDescription: "PapaPaste")
+        status.button?.toolTip = history.isPaused ? "PapaPaste — Capture paused" : "PapaPaste"
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -282,8 +282,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         if needsSetup {
-            _ = add("Set Up CocoPaste…", #selector(showWelcome))
-            _ = add("Quit CocoPaste", #selector(quit), key: "q")
+            _ = add("Set Up PapaPaste…", #selector(showWelcome))
+            _ = add("Quit PapaPaste", #selector(quit), key: "q")
             return
         }
         _ = add(!shortcuts.registered(historyChord) ? "Open History" : (historyChord == .historyAlternate ? "Open History (Option-Shift-Command-V)" : "Open History (Shift-Command-V)"), #selector(togglePanel))
@@ -324,7 +324,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if hasSaved {
             _ = add("Clear History Including Pins…", #selector(clearAll))
         }
-        _ = add("Quit CocoPaste", #selector(quit), key: "q")
+        _ = add("Quit PapaPaste", #selector(quit), key: "q")
     }
     @objc private func showWelcome() {
         NSApp.activate(ignoringOtherApps: true)
@@ -335,7 +335,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                                finish: { [weak self] in self?.finishWelcome(save: $0) })
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.styleMask = [.titled, .closable]
-        window.title = "Welcome to CocoPaste"
+        window.title = "Welcome to PapaPaste"
         window.isReleasedWhenClosed = false
         window.center()
         welcomeWindow = window
@@ -402,7 +402,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }, cancel: { [weak self] in self?.settingsWindow?.close() })
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.styleMask = [.titled, .closable]
-        window.title = "CocoPaste — History & Privacy"
+        window.title = "PapaPaste — History & Privacy"
         window.isReleasedWhenClosed = false
         window.center()
         settingsWindow = window
@@ -461,7 +461,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 }
 
 @main
-enum CocoPaste {
+enum PapaPaste {
     @MainActor static func main() {
         let application = NSApplication.shared
         let delegate = AppDelegate()

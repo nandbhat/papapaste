@@ -24,7 +24,7 @@ enum HistoryKey {
 
         let key = SymmetricKey(size: .bits256)
         var newItem = item
-        newItem[kSecAttrLabel] = "CocoPaste encrypted clipboard history"
+        newItem[kSecAttrLabel] = "PapaPaste encrypted clipboard history"
         newItem[kSecValueData] = key.withUnsafeBytes { Data($0) }
         let added = SecItemAdd(newItem as CFDictionary, nil)
         if added == errSecDuplicateItem { return try load(allowCreation: false) }

@@ -7,18 +7,18 @@ case "$version" in
 esac
 
 ./build-app.sh -c release
-app=.build/CocoPaste.app
+app=.build/PapaPaste.app
 short=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
 test "${version%%-*}" = "$short" || { echo "Expected app version $short" >&2; exit 1; }
-arch=$(lipo -archs "$app/Contents/MacOS/CocoPaste" | tr ' ' '-')
-image="CocoPaste-$version-$arch.dmg"
+arch=$(lipo -archs "$app/Contents/MacOS/PapaPaste" | tr ' ' '-')
+image="PapaPaste-$version-$arch.dmg"
 work=$(mktemp -d .build/dmg.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/stage"
-ditto --norsrc --noextattr "$app" "$work/stage/CocoPaste.app"
-codesign --verify --strict "$work/stage/CocoPaste.app"
+ditto --norsrc --noextattr "$app" "$work/stage/PapaPaste.app"
+codesign --verify --strict "$work/stage/PapaPaste.app"
 ln -s /Applications "$work/stage/Applications"
-hdiutil create -quiet -fs HFS+ -format UDZO -volname "CocoPaste $version" \
+hdiutil create -quiet -fs HFS+ -format UDZO -volname "PapaPaste $version" \
     -srcfolder "$work/stage" "$work/$image"
 hdiutil verify -quiet "$work/$image"
 mv "$work/$image" ".build/$image"

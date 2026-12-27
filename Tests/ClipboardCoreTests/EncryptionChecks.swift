@@ -86,7 +86,19 @@ extension HistoryChecks {
         }
         precondition(!upgraded.storageFailed && upgraded.items == [secret] && upgraded.boards == [pin])
         try upgraded.saveSnippet(title: "Name", text: "Mira Chen")
-        precondition(open(testKey).clips.first?.source == "CocoPaste")
+        precondition(open(testKey).clips.first?.source == "PapaPaste")
+        // Both earlier app names should resolve to PapaPaste for saved snippets.
+        let snippet = upgraded.clips[0]
+        let encoded = try JSONEncoder().encode(snippet)
+        for oldName in ["psst", "CocoPaste"] {
+            var fields = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
+            fields["source"] = oldName
+            let oldSnippet = try JSONDecoder().decode(Clip.self, from: JSONSerialization.data(withJSONObject: fields))
+            let row = try betaTwoRow(snippet.id.uuidString, oldSnippet)
+            sql("UPDATE clips SET payload=X'\(row)' WHERE id='\(snippet.id.uuidString)'")
+            let migrated = open(testKey).clips.first { $0.id == snippet.id }
+            precondition(migrated?.source == "PapaPaste" && migrated?.text == snippet.text)
+        }
         sql("UPDATE clips SET payload=zeroblob(length(payload)) WHERE id != 'boards'")
         try assertPreserved(testKey)
     }
