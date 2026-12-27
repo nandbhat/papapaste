@@ -147,12 +147,24 @@ private extension HistoryPanel {
         host.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
         makeFirstResponder(nil)
-        func press(_ key: Int) {
-            sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+        func press(_ key: Int, flags: NSEvent.ModifierFlags = []) {
+            sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
                 windowNumber: windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "",
                 isARepeat: false, keyCode: UInt16(key))!)
         }
-        precondition(selection.index == 0)
+        precondition(selection.index == 0 && !selection.inspecting)
+        press(kVK_Space)
+        press(kVK_RightArrow)
+        press(kVK_Space)
+        precondition(selection.marked.ids.count == 2 && !selection.showSelectionDetails && !selection.inspecting)
+        press(kVK_ANSI_Y, flags: .command)
+        precondition(selection.inspecting)
+        press(kVK_Escape)
+        precondition(!selection.inspecting && isVisible)
+        press(kVK_Space)
+        press(kVK_LeftArrow)
+        press(kVK_Space)
+        precondition(selection.marked.ids.isEmpty && selection.index == 0)
         press(kVK_Tab)
         precondition(selection.field?.currentEditor() != nil)
         press(kVK_DownArrow)

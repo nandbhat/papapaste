@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var shortcuts = Shortcuts()
     private lazy var stackPanel = StackPanel()
     private var stack = PasteStack()
+    private var stackExpanded = false
     private var manualOnly = false
     private var timer: Timer?
     private var schedule = CaptureSchedule()
@@ -154,6 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func refreshStack() {
         scheduleCapture()
+        if stack.next == nil || panel.isVisible { stackExpanded = false }
         if panel.isVisible {
             shortcuts.unregister(.paste)
             panel.stackActive = stack.active
@@ -166,12 +168,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else {
             shortcuts.unregister(.paste)
         }
-        stackPanel.update(stack, automatic: shortcuts.registered(.paste)) { [weak self] action in
+        stackPanel.update(stack, automatic: shortcuts.registered(.paste), expanded: stackExpanded) { [weak self] action in
             guard let self else { return }
             switch action {
             case .deliver(let delivery): self.advanceStack(delivery)
             case .move(let id, let gap):
                 self.stack.move(id, toGap: gap)
+                self.refreshStack()
+            case .toggleDetails:
+                self.stackExpanded.toggle()
                 self.refreshStack()
             case .skip:
                 self.stack.skip()

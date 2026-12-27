@@ -275,8 +275,14 @@ enum HistoryChecks {
         precondition(!PanelLayout.isCompactInspection(text: "A short clip", hasMedia: true))
         precondition(!PanelLayout.isCompactInspection(text: String(repeating: "x", count: 241), hasMedia: false))
         precondition(!PanelLayout.isCompactInspection(text: "1\n2\n3\n4\n5\n6", hasMedia: false))
-        precondition(PanelLayout.stackHeight(count: 1) < PanelLayout.stackHeight(count: 3))
-        precondition(PanelLayout.stackHeight(count: 5) == PanelLayout.stackHeight(count: 500))
+        let indicator = PanelLayout.stackSize(count: 0, expanded: false)
+        precondition(indicator.height <= 44 && indicator.width <= 300)
+        precondition(PanelLayout.stackSize(count: 500, expanded: false) == indicator)
+        precondition(PanelLayout.stackSize(count: 0, expanded: true) == indicator)
+        precondition(PanelLayout.stackSize(count: 1, expanded: true).height <
+                     PanelLayout.stackSize(count: 3, expanded: true).height)
+        precondition(PanelLayout.stackSize(count: 5, expanded: true) ==
+                     PanelLayout.stackSize(count: 500, expanded: true))
         for screen in [CGRect(x: -1920, y: 64, width: 1920, height: 980),
                        CGRect(x: 0, y: -720, width: 1280, height: 720)] {
             let frame = PanelLayout.frame(in: screen)

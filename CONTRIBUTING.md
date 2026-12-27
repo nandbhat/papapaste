@@ -65,7 +65,7 @@ Contributions are distributed under the [MIT license](LICENSE).
 
 ### Selection and stack feedback
 
-Mark and unmark clips, including a Shift-click range, and verify the bottom-right numbers. Re-mark clips in a different order and check the resulting Paste All or stack order. Repeat with Reduce Motion enabled. Collect more than five entries including two identical copies, scroll to the end, then advance. Check that the new Next row comes into view and the count drops once. Move the stack to the bottom of a display and verify that manual paste reminders remain visible. Retry a failed paste and check that the old error disappears.
+Mark and unmark clips, including a Shift-click range, and verify the bottom-right numbers. Re-mark clips in a different order and check the resulting Paste All or stack order. Repeat with Reduce Motion enabled. Collect more than five entries including two identical copies. Verify that the indicator shows the count without any clip contents. Check the ⌘V hint with Direct Paste and Copy Next without it. Expand the stack, scroll to the end, then advance. Check that the new Next row comes into view and the count drops once. Move the stack to the bottom of a display and verify that manual paste reminders remain visible. Retry a failed paste and check that the old error disappears. Complete or cancel the stack and verify the indicator closes. A new stack should start collapsed.
 
 ### Media checks
 

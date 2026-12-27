@@ -19,8 +19,9 @@ public enum PanelLayout {
                       width: size.width, height: size.height)
     }
 
-    public static func stackHeight(count: Int) -> CGFloat {
-        154 + CGFloat(min(5, max(0, count))) * 34
+    public static func stackSize(count: Int, expanded: Bool) -> CGSize {
+        guard expanded && count > 0 else { return CGSize(width: 296, height: 42) }
+        return CGSize(width: 352, height: 154 + CGFloat(min(5, count)) * 34)
     }
 
     public static func next(_ selection: Int, by delta: Int, count: Int) -> Int {

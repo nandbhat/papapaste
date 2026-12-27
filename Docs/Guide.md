@@ -79,19 +79,16 @@ Without Accessibility access, **Copy All** places the combined result on the cli
 
 ## Paste Stack
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="stack-dark.png">
-  <img src="stack-light.png" width="352" alt="Paste Stack with a name, email address and company queued in that order.">
-</picture>
-
-Start with either workflow.
+Paste several clips in order without switching back to the app you copied them from. The small indicator shows how many clips are ready. Your clips stay hidden until you expand it.
 
 - **From history** — Open ⇧⌘V, mark clips and arrange them in paste order. After marking at least one clip, choose **Start Stack** from the **…** menu or press ⇧⌘C. Each clip stays separate regardless of the Paste All separator.
 - **From new copies** — Press ⇧⌘C with no clips marked, or choose Collect Paste Stack from the menu. Copy items in the order you need them. Repeats count separately. The first paste or Copy Next stops collection.
 
-The floating panel lists the remaining clips in order and highlights the next one. Wait for the first item to appear. With direct paste enabled and the shortcut available, press ⌘V or click Paste Next once per item. For example, copy a name and an email, focus the name field, then press ⌘V, Tab, ⌘V. In manual mode click Copy Next for each item, then use ordinary ⌘V in the destination. Copy Next advances immediately.
+With Direct Paste enabled, wait for **⌘V to paste next**. Press ⌘V in each field. For example, after copying a name and an email, press ⌘V, Tab, then ⌘V. If you see **Copy Next** instead, click it before each ⌘V. Copy Next advances immediately.
 
 ### Manage a running stack
+
+Click the down arrow to see the remaining clips and controls. Click the up arrow to hide them again.
 
 - Drag a row to change the order. Repeated copies have separate rows.
 - Double-click the text in any row or click its action button to paste that item out of turn. In manual mode this copies the item. The rest stay in order.
@@ -99,7 +96,7 @@ The floating panel lists the remaining clips in order and highlights the next on
 - Paste All sends the remaining rows together. Copy All does the same for manual pasting. For text rows, Paste All uses newlines.
 - Undo restores the queue before the last move, skip, paste or manual copy. It leaves the clipboard and destination document alone. Copies collected after a move or skip are preserved. Undo does not restart collection after delivery.
 
-When the last row leaves the stack, the panel closes. Choose **Undo Last Stack Change** from the PapaPaste menu to restore it. PapaPaste keeps one undo snapshot in memory until you undo, start a new stack, cancel, clear history or quit.
+The indicator disappears after the last clip. Choose **Undo Last Stack Change** from the PapaPaste menu to restore it. PapaPaste keeps one undo snapshot in memory until you undo, start a new stack, cancel, clear history or quit.
 
 Press ⇧⌘C again or click × to cancel. Completion and cancellation release the temporary ⌘V shortcut and leave the system clipboard as it is. Opening history temporarily suspends the shortcut. Copying a menu preview switches a running stack to manual mode. Clear History cancels the stack and discards its undo snapshot.
 

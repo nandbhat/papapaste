@@ -3,7 +3,9 @@
   <img src="Assets/PapaPaste-logo-light.svg" width="360" alt="PapaPaste">
 </picture>
 
-PapaPaste is a free, open-source clipboard manager for Mac. Find something you copied earlier or paste several clips in order.
+**Copy anything. Find it instantly. Paste it anywhere.**
+
+PapaPaste is a free, open-source clipboard manager for Mac. Press <kbd>⇧⌘V</kbd> to search your clipboard history.
 
 **[Download for Mac](https://github.com/nandbhat/papapaste/releases/download/v0.2.1-beta.3/CocoPaste-0.2.1-beta.3-arm64.dmg)** · Apple silicon · macOS 13+ · [Beta 3 release notes](https://github.com/nandbhat/papapaste/releases/tag/v0.2.1-beta.3)
 
@@ -12,7 +14,7 @@ PapaPaste is a free, open-source clipboard manager for Mac. Find something you c
   <img src="Docs/history-light.png" width="1026" alt="PapaPaste clipboard history showing a sunset image, ferry details, a trail map link and a saved postcard.">
 </picture>
 
-Beta 3 was released as **CocoPaste**. [Build PapaPaste from source](CONTRIBUTING.md#build-and-test) to try the new name and icon.
+Beta 3 was released as **CocoPaste**. [Build PapaPaste from source](CONTRIBUTING.md#build-and-test) to try the new icon and compact [Paste Stack](Docs/Guide.md#paste-stack).
 
 ## Get started
 
@@ -23,15 +25,6 @@ Beta 3 was released as **CocoPaste**. [Build PapaPaste from source](CONTRIBUTING
 Upgrading from **psst** or **CocoPaste**? [Quit the old app first](Docs/Guide.md#upgrading-from-psst-or-cocopaste). Your saved history and settings carry over.
 
 macOS may block this beta because it hasn’t been signed with Developer ID or notarized. [How to open it safely](https://support.apple.com/en-us/102445)
-
-## Paste in order
-
-Filling out a form? Press <kbd>⇧⌘C</kbd>, then copy a name, email address and company. With Direct Paste enabled, press <kbd>⌘V</kbd> in each field. Otherwise, click **Copy Next** before each paste.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Docs/stack-dark.png">
-  <img src="Docs/stack-light.png" width="352" alt="Paste Stack with a name, email address and company queued in that order.">
-</picture>
 
 ## Privacy
 
