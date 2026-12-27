@@ -7,7 +7,7 @@
 
 PapaPaste is a free, open-source clipboard manager for Mac. Press <kbd>⇧⌘V</kbd> to search your clipboard history.
 
-**[Download for Mac](https://github.com/nandbhat/papapaste/releases/download/v0.2.1-beta.3/CocoPaste-0.2.1-beta.3-arm64.dmg)** · Apple silicon · macOS 13+ · [Beta 3 release notes](https://github.com/nandbhat/papapaste/releases/tag/v0.2.1-beta.3)
+**[Download for Mac](https://github.com/nandbhat/papapaste/releases/download/v0.2.1-beta.4/PapaPaste-0.2.1-beta.4-arm64.dmg)** · Apple silicon · macOS 13+ · [Beta 4 release notes](https://github.com/nandbhat/papapaste/releases/tag/v0.2.1-beta.4)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="Docs/history-dark.png">
