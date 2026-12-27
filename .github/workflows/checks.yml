@@ -1,14 +1,76 @@
 name: macOS checks
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
 permissions:
   contents: read
+
+# Serialize main pushes so two builds cannot choose the same beta number.
+concurrency:
+  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'papapaste-beta' || github.run_id }}
+  queue: max
+
 jobs:
   build:
     runs-on: macos-15
+    timeout-minutes: 25
+    outputs:
+      beta: ${{ steps.version.outputs.beta }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - run: swift run HistoryChecks
-      - run: ./build-app.sh -c release
+      - run: python3 -B Tools/test_beta.py
+      - name: Select the next beta for main
+        id: version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'nandbhat/papapaste'
+        run: python3 Tools/beta.py version >> "$GITHUB_OUTPUT"
+      - name: Build the app
+        if: steps.version.outputs.beta == ''
+        run: ./build-app.sh -c release
+      - name: Package and verify the Apple silicon beta
+        if: steps.version.outputs.beta != ''
+        env:
+          BETA: ${{ steps.version.outputs.beta }}
+        run: |
+          test "$(uname -m)" = arm64
+          ./build-dmg.sh "$BETA"
+          cd .build
+          shasum -a 256 -c "PapaPaste-$BETA-arm64.dmg.sha256"
       - run: plutil -lint .build/PapaPaste.app/Contents/Info.plist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.version.outputs.beta != ''
+        with:
+          name: papapaste-beta
+          path: |
+            .build/PapaPaste-${{ steps.version.outputs.beta }}-arm64.dmg
+            .build/PapaPaste-${{ steps.version.outputs.beta }}-arm64.dmg.sha256
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'nandbhat/papapaste' && needs.build.outputs.beta != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: papapaste-beta
+          path: .build
+      - name: Publish prerelease and refresh the README
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BETA: ${{ needs.build.outputs.beta }}
+        run: python3 Tools/beta.py publish "$BETA"

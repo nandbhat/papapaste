@@ -19,8 +19,6 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
     <key>CFBundleIdentifier</key><string>local.psst.clipboard</string>
     <key>CFBundleName</key><string>PapaPaste</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.2.1</string>
-    <key>CFBundleVersion</key><string>3</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
     <key>NSDesktopFolderUsageDescription</key><string>PapaPaste reads image files to show thumbnails as you browse clipboard history.</string>
@@ -31,6 +29,8 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
+plutil -insert CFBundleShortVersionString -string "$(cat VERSION)" "$app/Contents/Info.plist"
+plutil -insert CFBundleVersion -string "${PAPAPASTE_BUILD_NUMBER:-1}" "$app/Contents/Info.plist"
 PAPAPASTE_SIGN_IDENTITY=${PAPAPASTE_SIGN_IDENTITY:-${COCOPASTE_SIGN_IDENTITY:-${PSST_SIGN_IDENTITY:-}}}
 if [ -n "$PAPAPASTE_SIGN_IDENTITY" ]; then
     codesign --force --options runtime --timestamp --sign "$PAPAPASTE_SIGN_IDENTITY" "$app"

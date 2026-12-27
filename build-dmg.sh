@@ -1,9 +1,16 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-version=${1:?Usage: ./build-dmg.sh 0.2.1-beta.3}
+version=${1:?Usage: ./build-dmg.sh 0.2.1-beta.4}
 case "$version" in
     *[!a-zA-Z0-9.-]*) echo "Invalid version" >&2; exit 1 ;;
+    *-beta.*)
+        number=${version##*-beta.}
+        case "$number" in
+            ""|0*|*[!0-9]*) echo "Invalid beta number" >&2; exit 1 ;;
+        esac
+        export PAPAPASTE_BUILD_NUMBER="$number"
+        ;;
 esac
 
 ./build-app.sh -c release

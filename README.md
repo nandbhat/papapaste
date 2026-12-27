@@ -14,11 +14,11 @@ PapaPaste is a free, open-source clipboard manager for Mac. Press <kbd>⇧⌘V</
   <img src="Docs/history-light.png" width="1026" alt="PapaPaste clipboard history showing a sunset image, ferry details, a trail map link and a saved postcard.">
 </picture>
 
-Beta 3 was released as **CocoPaste**. [Build PapaPaste from source](CONTRIBUTING.md#build-and-test) to try the new icon and compact [Paste Stack](Docs/Guide.md#paste-stack).
+Use [Paste Stack](Docs/Guide.md#paste-stack) to paste several clips in order.
 
 ## Get started
 
-1. Open the DMG, drag **CocoPaste** to **Applications**, then launch it from there.
+1. Open the DMG, drag the app to **Applications**, then launch it from there.
 2. Click **Get Started** and copy as usual. Press <kbd>⇧⌘V</kbd> to open your history. Type to search or use the arrow keys.
 3. Press <kbd>Return</kbd> to copy the selected clip, then <kbd>⌘V</kbd> to paste. With [Direct Paste](Docs/Guide.md#direct-paste) enabled, Return does both.
 

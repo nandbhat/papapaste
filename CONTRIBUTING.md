@@ -19,11 +19,15 @@ The test runner is a Swift executable so it also works with Command Line Tools i
 
 For release testing, use an isolated macOS account. Try a blank browser form, a new Notes note, an untitled VS Code file and an unsent WhatsApp draft. Paste a synthetic value between two words, then repeat with multiline text. Check for exactly one insertion, correct focus and ordinary ⌘V afterwards. Switch apps during a paste and repeat with Accessibility off. Check for manual fallback. Never send the draft.
 
-## Package a beta
+## Automatic betas
 
-For distribution, set `PAPAPASTE_SIGN_IDENTITY` to a Developer ID Application identity before building. The script signs with hardened runtime and a timestamp. Notarize and staple the distribution separately, then test a fresh install and an update.
+Every push to main, including a merge, runs the macOS checks. After the checks pass, GitHub Actions packages the Apple silicon DMG and SHA-256 checksum and publishes a prerelease from the tested commit. Pull requests and other branches run checks only. Stable releases remain manual.
 
-Run `./build-dmg.sh 0.2.1-beta.3` on the target Mac architecture with the release version you intend to publish. It builds a release app, makes a read-only DMG with an Applications shortcut and writes the image and SHA-256 checksum under `.build/`. Attach both to the GitHub prerelease for the matching tag. Verify the mounted app and update the download link in the README for each release. The default ad hoc signature does not provide Developer ID verification or notarization.
+The release uses the three-part version in `VERSION`. The next beta number follows the highest existing beta tag for that version and becomes the app’s build number. For example, `v0.2.1-beta.3` is followed by `v0.2.1-beta.4`. Update `VERSION` before starting a new series. Fetch tags before checking the next version locally with `python3 Tools/beta.py version`.
+
+After publication the bot commits the download and release notes links to main. Pull those changes before your next push. If a newer push has arrived, its workflow owns the link update. A rerun of a published commit keeps its original tag and assets. If packaging or publication fails, check the Actions log and rerun the workflow. The release job needs permission to write repository contents and push the README update to main.
+
+For a local test, run `./build-dmg.sh 0.2.1-beta.4` with the intended version. The output is under `.build/`. Automated betas are ad hoc signed and are not notarized. For Developer ID distribution, set `PAPAPASTE_SIGN_IDENTITY` locally, notarize and staple separately, then test a fresh install and an upgrade.
 
 Keep the original bundle ID, Application Support path, Keychain service and authenticated data format stable across updates. PapaPaste shares these with psst and CocoPaste so users can open existing encrypted history.
 
