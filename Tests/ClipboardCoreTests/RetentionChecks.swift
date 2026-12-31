@@ -119,6 +119,18 @@ extension HistoryChecks {
         precondition(history.items == ["new"] && !fm.fileExists(atPath: file.path))
         precondition(reopen().items.isEmpty)
 
+        // Expiry must still find the oldest clip after it moves to the front.
+        let oldest = history.clips[0].id
+        clock.addTimeInterval(4)
+        board.text = "b"
+        history.poll()
+        clock.addTimeInterval(4)
+        history.markUsed(oldest)
+        precondition(history.items == ["new", "b"])
+        clock.addTimeInterval(2)
+        history.expire()
+        precondition(history.items == ["b"])
+
         let bad = ClipboardHistory(board: board, file: folder, keyProvider: testKey)
         policy.persistent = true
         bad.configure(policy)

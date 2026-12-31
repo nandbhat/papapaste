@@ -659,7 +659,7 @@ private struct HistoryStrip: View {
     private var cards: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 18) {
+                LazyHStack(spacing: 6) {
                     ForEach(Array(selection.search.results.enumerated()), id: \.element) { offset, index in
                         ClipCard(clip: clips[index], focused: selection.index == index,
                                  hasMarked: !selection.marked.ids.isEmpty, position: selection.marked.position(of: clips[index].id),
@@ -680,12 +680,14 @@ private struct HistoryStrip: View {
                             .accessibilityAction(named: "Toggle selection") {
                                 selection.click(index, in: clips, flags: .command)
                             }
+                            // Scroll the whole focus ring into view at either edge.
+                            .padding(.horizontal, 6)
                             .id(index)
                     }
                 }.padding(.vertical, 6)
             }
             // Keep the gutter outside the scrolling content, including after a search.
-            .padding(.horizontal, 22)
+            .padding(.horizontal, 16)
             .onChange(of: selection.search.results) { results in
                 if let first = results.first { proxy.scrollTo(first, anchor: .leading) }
             }
