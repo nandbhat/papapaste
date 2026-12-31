@@ -13,7 +13,7 @@ swift run HistoryChecks
 open .build/PapaPaste.app
 ```
 
-The build script generates the app icon, includes the MIT license and signs the bundle locally. The app is ad hoc signed. A rebuild may require renewed Accessibility approval.
+Swift Package Manager downloads a checksum-pinned Sparkle binary. The build script includes its license, generates the app icon and signs the bundle locally. Development builds leave the public updater disabled. The app is ad hoc signed. A rebuild may require renewed Accessibility approval.
 
 The test runner is a Swift executable so it also works with Command Line Tools installations without XCTest. Run `swift run HistoryChecks --integration` in a graphical session for private pasteboard and text insertion coverage. Run `./profile.sh --check-flow` to exercise Tab, arrows and Escape on filtered results. The storage tests use temporary databases and random in-memory keys. The checks use synthetic content. An existing installation begins capturing at launch. On a fresh installation, capture starts after Get Started. Keep real history out of tests.
 
@@ -23,13 +23,15 @@ For release testing, use an isolated macOS account. Try a blank browser form, a 
 
 Every push to main, including a merge, runs the macOS checks. After the checks pass, GitHub Actions packages the Apple silicon DMG and SHA-256 checksum and publishes a prerelease from the tested commit. Pull requests and other branches run checks only. Stable releases remain manual.
 
-The release uses the three-part version in `VERSION`. The next beta number follows the highest existing beta tag for that version and becomes the app’s build number. For example, `v0.2.1-beta.3` is followed by `v0.2.1-beta.4`. Update `VERSION` before starting a new series. Fetch tags before checking the next version locally with `python3 Tools/beta.py version`.
+The release uses the three-part version in `VERSION`. The next beta number follows the highest existing beta tag for that version and resets for each new version. Starting with Beta 6, the app and feed both use a numeric build version that increases across series. For example, 0.2.1 Beta 6 is build 2.1.6. Update `VERSION` before starting a new series. Fetch tags before checking the next version locally with `python3 Tools/beta.py version`.
 
 Before pushing, add a heading such as `## 0.2.1-beta.5` to [CHANGELOG.md](CHANGELOG.md). Use the next version printed by `python3 Tools/beta.py version`. Write short, plain-language bullets starting with `- ` about what people can do or what was fixed. The app and GitHub read the same entries. A beta without an entry says no changes were listed. Run `python3 -B Tools/test_beta.py` to check the format.
 
-After publication the bot commits the download and release notes links to main. Pull those changes before your next push. If a newer push has arrived, its workflow owns the link update. A rerun of a published commit keeps its original tag and assets. If packaging or publication fails, check the Actions log and rerun the workflow. The release job needs permission to write repository contents and push the README update to main.
+The main build signs the DMG and appcast with Sparkle. Only the signing step receives the GitHub Actions secret `SPARKLE_PRIVATE_KEY`. The matching public key is in `build-app.sh`. Keep the original signing key backed up securely. Never commit the private key or replace it without planning a [key rotation](https://sparkle-project.org/documentation/#rotating-signing-keys). Without the signing key, ad hoc signed installations may need another manual upgrade.
 
-For a local test, run `./build-dmg.sh 0.2.1-beta.4` with the intended version. The output is under `.build/`. Automated betas are ad hoc signed and are not notarized. For Developer ID distribution, set `PAPAPASTE_SIGN_IDENTITY` locally, notarize and staple separately, then test a fresh install and an upgrade.
+After publication the bot commits the signed `appcast.xml` and the download and release notes links to main. Never edit or reformat the feed manually. Pull those changes before your next push. If a newer push has arrived, its workflow owns the link update. A rerun of a published commit keeps its original tag and assets. If packaging or publication fails, check the Actions log and rerun the workflow. The release job needs permission to write repository contents and push the feed and README updates to main.
+
+For a local test, run `./build-dmg.sh 0.2.1-beta.6` with the intended version. The output is under `.build/`. Automated betas are ad hoc signed and are not notarized. For Developer ID distribution, set `PAPAPASTE_SIGN_IDENTITY` locally, notarize and staple separately, then test a fresh install and an upgrade.
 
 Keep the original bundle ID, Application Support path, Keychain service and authenticated data format stable across updates. PapaPaste shares these with psst and CocoPaste so users can open existing encrypted history.
 

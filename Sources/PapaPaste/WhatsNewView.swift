@@ -1,3 +1,4 @@
+import Sparkle
 import SwiftUI
 
 struct ReleaseNotes: Decodable {
@@ -12,9 +13,15 @@ struct ReleaseNotes: Decodable {
     }
 }
 
+private final class UpdatePreferences: ObservableObject {
+    @Published var dailyChecks = false
+}
+
 struct WhatsNewView: View {
     let releases: [ReleaseNotes]
+    let updater: SPUUpdater?
     let close: () -> Void
+    @StateObject private var preferences = UpdatePreferences()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -52,6 +59,15 @@ struct WhatsNewView: View {
             }
             Divider()
             HStack {
+                if let updater {
+                    Toggle("Check GitHub daily for updates", isOn: Binding(
+                        get: { preferences.dailyChecks },
+                        set: { updater.automaticallyChecksForUpdates = $0 }
+                    ))
+                    .onReceive(updater.publisher(for: \.automaticallyChecksForUpdates)) {
+                        preferences.dailyChecks = $0
+                    }
+                }
                 Spacer()
                 Button("Done", action: close).keyboardShortcut(.defaultAction)
             }.padding(14)

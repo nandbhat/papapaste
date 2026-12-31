@@ -1,5 +1,6 @@
 import AppKit
 import ClipboardCore
+import Sparkle
 import SwiftUI
 
 @MainActor
@@ -15,6 +16,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var settingsWindow: NSWindow?
     private var welcomeWindow: NSWindow?
     private var changesWindow: NSWindow?
+    private var updates: SPUStandardUpdaterController?
+    private var updateAvailable = false { didSet { updateIcon() } }
     private let welcomeKey = "hasSeenWelcome"
     private let policyKey = "historyPolicy"
     private var removalRevision = 0
@@ -81,6 +84,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.onDismiss = { [weak self] in self?.refreshStack() }
         updateIcon()
         scheduleCapture()
+        if Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil {
+            updates = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: self)
+        }
         if !UserDefaults.standard.bool(forKey: welcomeKey) { showWelcome() }
     }
 
@@ -283,6 +289,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         image?.isTemplate = true
         status.button?.image = image ?? NSImage(systemSymbolName: "clipboard", accessibilityDescription: "PapaPaste")
         status.button?.toolTip = history.isPaused ? "PapaPaste — Capture paused" : "PapaPaste"
+        if updateAvailable {
+            status.button?.image = NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: "PapaPaste update available")
+            status.button?.toolTip = history.isPaused ? "PapaPaste update available · Capture paused" : "PapaPaste update available"
+        }
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -295,9 +305,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return item
         }
 
+        func addUpdates() {
+            _ = add("What’s New…", #selector(showChanges))
+            if let updates {
+                let item = add(updateAvailable ? "Update Available…" : "Check for Updates…",
+                               #selector(SPUStandardUpdaterController.checkForUpdates(_:)))
+                item.target = updates
+                item.isEnabled = updates.updater.canCheckForUpdates
+            }
+        }
+
         if needsSetup {
             _ = add("Set Up PapaPaste…", #selector(showWelcome))
-            _ = add("What’s New…", #selector(showChanges))
+            addUpdates()
             _ = add("Quit PapaPaste", #selector(quit), key: "q")
             return
         }
@@ -316,7 +336,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         _ = add("History & Privacy…", #selector(openSettings), key: ",")
         _ = add("Getting Started…", #selector(showWelcome))
-        _ = add("What’s New…", #selector(showChanges))
+        addUpdates()
         if history.storageFailed { _ = add("Storage error · Check History & Privacy") }
         _ = add(history.isPaused ? "Resume Capture" : "Pause Capture", #selector(togglePause))
         menu.addItem(.separator())
@@ -349,7 +369,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             window.makeKeyAndOrderFront(nil)
             return
         }
-        let view = WhatsNewView(releases: ReleaseNotes.load()) { [weak self] in
+        let view = WhatsNewView(releases: ReleaseNotes.load(), updater: updates?.updater) { [weak self] in
             self?.changesWindow?.close()
         }
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
@@ -493,6 +513,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func quit() { NSApp.terminate(nil) }
+}
+
+// Show scheduled updates in the menu bar without interrupting a paste.
+extension AppDelegate: SPUStandardUserDriverDelegate {
+    nonisolated var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    nonisolated func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem,
+                                                             andInImmediateFocus immediateFocus: Bool) -> Bool {
+        false
+    }
+
+    nonisolated func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem,
+                                                  state: SPUUserUpdateState) {
+        Task { @MainActor in self.updateAvailable = !handleShowingUpdate }
+    }
+
+    nonisolated func standardUserDriverWillFinishUpdateSession() {
+        Task { @MainActor in self.updateAvailable = false }
+    }
 }
 
 @main

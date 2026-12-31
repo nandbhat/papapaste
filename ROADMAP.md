@@ -8,7 +8,7 @@ Freeze new features while we verify the everyday workflow. A change should make 
 
 - [ ] Verify the ordered paste workflow below in real apps, including rapid input, focus changes and denied Accessibility access.
 - [ ] Check that a single paste takes only ⇧⌘V and Return. Keep secondary controls out of the way. Make selection and renumbering easy to follow, including with Reduce Motion enabled.
-- [ ] Measure a release build with 100 text clips. Target under 100 ms from shortcut to visible panel, 50 ms from keystroke to visible search results and 100 ms from copy to capture. Target idle CPU below 0.5% and memory below 50 MB. Keep network requests at zero.
+- [ ] Measure a release build with 100 text clips. Target under 100 ms from shortcut to visible panel, 50 ms from keystroke to visible search results and 100 ms from copy to capture. Target idle CPU below 0.5% and memory below 50 MB. Keep clipboard operations offline.
 - [ ] Prepare the open-source release after these checks. Revisit shortcut conflicts and launch at login based on everyday use. Defer compact mode and display preferences.
 
 These are targets. Polling runs every 75 ms when idle and every 30 ms while collecting a stack or within 1.5 seconds of a captured copy. Opening history checks immediately. The first copy after idle can still exceed the latency target. Measure actual latency, missed copies and CPU use during bursts and at idle.
@@ -52,7 +52,7 @@ Each checkbox is a separate piece of work. Checked items are implemented. Live m
 
 - Use Swift, AppKit for the panel and clipboard integration, and SwiftUI for cards and settings. Keep ordering logic independent of the UI. SQLite stores history when enabled.
 - Test selection order, reverse ranges, duplicates, cancellation and empty stacks. Verify focus and rapid sequential pastes in TextEdit, a browser form and a code editor. Test denied permissions. A paste shortcut alone cannot prove the destination accepted a value.
-- No account, cloud upload, sync service, analytics or network dependency. Document that macOS Universal Clipboard is controlled separately by the OS. Sensitive clipboard markers are best effort. Do not promise automatic detection of every secret.
+- No account, cloud upload, sync service or analytics. Only the updater needs the network. Document that macOS Universal Clipboard is controlled separately by the OS. Sensitive clipboard markers are best effort. Do not promise automatic detection of every secret.
 - The [MIT license](LICENSE) covers the project. See [contributing](CONTRIBUTING.md) for the build, automated checks and manual macOS test plan.
 
 ## Reference workflows

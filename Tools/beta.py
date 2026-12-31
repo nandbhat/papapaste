@@ -41,6 +41,15 @@ def version():
                           output("git", "tag", "--points-at", "HEAD").splitlines())
 
 
+def build_number(beta):
+    # Keep Sparkle's comparison numeric when the beta counter resets.
+    base, number = TAG.fullmatch("v" + beta).groups()
+    major, minor, patch = map(int, base.split("."))
+    if max(major, minor, patch, int(number)) > 99:
+        raise ValueError("Build version components must fit in two digits")
+    return f"{100 * major + minor}.{patch}.{number}"
+
+
 def download_line(beta):
     number = TAG.fullmatch("v" + beta)[2]
     dmg = f"PapaPaste-{beta}-arm64.dmg"
@@ -90,7 +99,9 @@ def notes(beta):
     dmg = f"PapaPaste-{beta}-arm64.dmg"
     return (f"### What’s new in Beta {current['beta']}\n\n{changes}\n\n"
             f"**[Download for Mac]({URL}/download/v{beta}/{dmg})** · Apple silicon · macOS 13+\n\n"
-            "Quit your previous copy, open the DMG and drag PapaPaste into Applications. "
+            "From Beta 6 onward, choose **Check for Updates…** in the PapaPaste menu. "
+            "For your first install or an upgrade from an earlier beta, quit the old copy, "
+            "open the DMG and drag PapaPaste into Applications. "
             "Open PapaPaste and press **⇧⌘V** to see your clipboard history.\n\n"
             "This beta is ad hoc signed and has no Apple notarization. "
             "The attached SHA-256 file lets you verify the download.")
@@ -116,7 +127,8 @@ def publish(beta):
     releases = json.loads(output("gh", "api", endpoint + "?per_page=100"))
     existing = next((r for r in releases if r["tag_name"] == tag), None)
     tagged = tag in output("git", "tag", "--points-at", "HEAD").splitlines()
-    files = [str(dmg), str(checksum)]
+    feed = Path(".build/appcast.xml")
+    files = [str(dmg), str(checksum), str(feed)]
     if existing and existing["draft"]:
         if existing["target_commitish"] != sha or not existing["prerelease"]:
             raise RuntimeError("Refusing to change an unrelated draft")
@@ -133,19 +145,30 @@ def publish(beta):
             "--latest=false", "--title", f"PapaPaste {beta} for Mac", "--notes", notes(beta))
 
     release = json.loads(output("gh", "api", f"{endpoint}/tags/{tag}"))
-    assets = {a["name"] for a in release["assets"] if a["state"] == "uploaded" and a["size"] > 0}
-    if release["draft"] or not release["prerelease"] or not {dmg.name, checksum.name} <= assets:
-        raise RuntimeError("Release is incomplete. Leaving the README unchanged.")
+    assets = {a["name"]: a["digest"] for a in release["assets"] if a["state"] == "uploaded" and a["size"] > 0}
+    if release["draft"] or not release["prerelease"] or not {dmg.name, checksum.name, feed.name} <= assets.keys():
+        raise RuntimeError("Release is incomplete. Leaving the feed and README unchanged.")
+    # Rebuilding the same commit produces a different DMG. Always keep the original
+    # signed feed and installer paired if a previous publish stopped after upload.
+    if existing and not existing["draft"]:
+        run("gh", "release", "download", tag, "--pattern", feed.name, "--output", str(feed), "--clobber")
+    elif assets[dmg.name] != "sha256:" + digest:
+        raise RuntimeError("Uploaded installer digest mismatch")
+    if assets[feed.name] != "sha256:" + hashlib.sha256(feed.read_bytes()).hexdigest():
+        raise RuntimeError("Uploaded feed digest mismatch")
 
     # A subsequent push owns the next link update. Never overwrite newer work.
     if output("git", "ls-remote", "origin", "refs/heads/main").split()[0] != sha:
         print("main has moved. Leaving the README to the newer run.")
         return
-    if updated != path.read_text():
+    published = Path("appcast.xml")
+    if updated != path.read_text() or not published.exists() or published.read_bytes() != feed.read_bytes():
         path.write_text(updated)
+        published.write_bytes(feed.read_bytes())
+        run("git", "add", "--", "README.md", "appcast.xml")
         run("git", "-c", "user.name=github-actions[bot]",
             "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-            "commit", "-m", f"Link {tag} in README [skip ci]", "--", "README.md")
+            "commit", "-m", f"Publish {tag} in appcast and README [skip ci]", "--", "README.md", "appcast.xml")
         run("git", "push", "origin", "HEAD:refs/heads/main")
 
 
@@ -156,7 +179,9 @@ if __name__ == "__main__":
         number = os.environ.get("PAPAPASTE_BUILD_NUMBER")
         beta = Path("VERSION").read_text().strip() + "-beta." + number if number else None
         print(json.dumps(changelog(Path("CHANGELOG.md").read_text(), beta)))
+    elif len(sys.argv) == 3 and sys.argv[1] == "build-number":
+        print(build_number(Path("VERSION").read_text().strip() + "-beta." + sys.argv[2]))
     elif len(sys.argv) == 3 and sys.argv[1] == "publish":
         publish(sys.argv[2])
     else:
-        sys.exit("Usage: beta.py version | changelog | publish VERSION")
+        sys.exit("Usage: beta.py version | changelog | build-number N | publish VERSION")

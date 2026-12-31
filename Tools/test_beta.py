@@ -1,10 +1,31 @@
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from beta import changelog, choose_version, notes, readme
+from beta import build_number, changelog, choose_version, notes, readme
+from sign_update import appcast
 
 
 class BetaTests(unittest.TestCase):
+    def test_sparkle_version_order(self):
+        versions = ["0.2.1-beta.6", "0.2.1-beta.10", "0.2.2-beta.1", "0.3.0-beta.1", "1.0.0-beta.1"]
+        numbers = [tuple(map(int, build_number(v).split("."))) for v in versions]
+        self.assertEqual(sorted(set(numbers)), numbers)
+
+    def test_feed(self):
+        ns = {"s": "http://www.andymatuschak.org/xml-namespaces/sparkle"}
+        beta = "0.2.1-beta.6"
+        changes = ["History & Privacy", "Show <text>."]
+        channel = ET.fromstring(appcast(beta, "local.psst.clipboard", 123, "sig", changes)).find("channel")
+        self.assertEqual(channel.findtext("s:bundleIdentifier", namespaces=ns), "local.psst.clipboard")
+        item = channel.find("item")
+        self.assertEqual(item.findtext("s:version", namespaces=ns), build_number(beta))
+        self.assertEqual(item.findtext("description"), "• History & Privacy\n• Show <text>.")
+        file = item.find("enclosure")
+        self.assertEqual(file.get("length"), "123")
+        self.assertEqual(file.get("{" + ns["s"] + "}edSignature"), "sig")
+        self.assertIn(file.get("url"), notes(beta))
+
     def test_increment(self):
         tags = ["v0.2.1-beta.10", "v0.2.1-beta.9", "v0.2.0-beta.17", "v0.2.1-beta.invalid"]
         self.assertEqual(choose_version("0.2.1", tags, []), "0.2.1-beta.11")

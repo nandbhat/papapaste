@@ -1,5 +1,11 @@
 # What’s new in PapaPaste
 
+## 0.2.1-beta.6
+
+- Choose Check for Updates in the PapaPaste menu to install future updates.
+- Turn on daily checks in What’s New to see a menu bar arrow when an update is ready.
+- Read what changed and choose when to restart. Save any clips you need before restarting.
+
 ## 0.2.1-beta.5
 
 - Choose What’s New in the PapaPaste menu to read updates offline.
