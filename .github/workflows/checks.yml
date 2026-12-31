@@ -23,7 +23,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: swift run HistoryChecks
+      - name: Build and run history checks
+        run: |
+          swift build --product HistoryChecks
+          checks="$(swift build --show-bin-path)/HistoryChecks"
+          codesign --force --sign - "$checks"
+          codesign --verify --strict "$checks"
+          "$checks"
       - run: python3 -B Tools/test_beta.py
       - name: Select the next beta for main
         id: version
