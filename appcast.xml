@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>PapaPaste for Mac</title>
+    <sparkle:bundleIdentifier>local.psst.clipboard</sparkle:bundleIdentifier>
+    <item>
+      <title>PapaPaste 0.2.1 Beta 6</title>
+      <sparkle:version>2.1.6</sparkle:version>
+      <sparkle:shortVersionString>0.2.1 Beta 6</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <description sparkle:format="plain-text">• Choose Check for Updates in the PapaPaste menu to install future updates.
+• Turn on daily checks in What’s New to see a menu bar arrow when an update is ready.
+• Read what changed and choose when to restart. Save any clips you need before restarting.</description>
+      <enclosure url="https://github.com/nandbhat/papapaste/releases/download/v0.2.1-beta.6/PapaPaste-0.2.1-beta.6-arm64.dmg" length="3167443" type="application/octet-stream" sparkle:edSignature="HJNgbYdaWtir5kYiN28Y0jiYKS0y5V2jsJyxSNfX2z+ZFRt07MiOhX40vkHPJkzqCYkj5tRSsJOpZoJUaC8kBQ=="></enclosure>
+    </item>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: pKhxjiPnAgMP63TRb1JTuvSTRPygvQ3YfXdD2zvnKooBXeR0wS3CSO+Nc8ZsHhveT1VHzJWNwdZ1yi20/clMDw==
+length: 1408
+-->
