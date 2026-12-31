@@ -154,7 +154,7 @@ struct HistoryStore {
         boards = result.boards
         let clips = result.clips
         saved = Dictionary(uniqueKeysWithValues: clips.map { ($0.id, Stamp($0)) })
-        return clips.sorted { $0.copiedAt > $1.copiedAt }
+        return clips.sorted { ($0.lastUsedAt ?? $0.copiedAt) > ($1.lastUsedAt ?? $1.copiedAt) }
     }
 
     mutating func save(_ clips: [Clip], boards names: [String]) throws {

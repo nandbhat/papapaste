@@ -47,6 +47,6 @@ extension HistoryChecks {
         // Start at every possible millisecond relative to the idle timer.
         for offset in 1...75 { precondition(simulate(collecting: false, start: offset) == copies) }
         precondition(simulate(collecting: false) == copies)
-        precondition(simulate(collecting: true) == copies)
+        precondition(simulate(collecting: true) == ["company", "email", "name"])
     }
 }

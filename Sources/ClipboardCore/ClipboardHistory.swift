@@ -17,6 +17,8 @@ public struct Clip: Identifiable, Codable {
     fileprivate(set) public var source: String?
     public let bundleID: String?
     public let copiedAt: Date
+    // Reading a clip changes its position without extending its retention period.
+    fileprivate(set) public var lastUsedAt: Date? = nil
     // Older databases have neither field.
     fileprivate(set) public var organization: ClipOrganization?
     fileprivate(set) public var revision: UUID?
@@ -38,6 +40,7 @@ public final class ClipboardHistory {
     public var onRemove: (([Clip]) -> Void)?
     private let board: TextClipboard
     private var lastChange: Int
+    private var nextExpiry: Date?
     private var store: HistoryStore?
     private var couldNotOpen = false
     private var erasePending = false
@@ -173,12 +176,14 @@ public final class ClipboardHistory {
             }
         }
         clips = kept
+        nextExpiry = policy.lifetime > 0
+            ? kept.lazy.filter { !$0.pinned }.map(\.copiedAt).min()?.addingTimeInterval(policy.lifetime)
+            : nil
         if !removed.isEmpty { onRemove?(removed) }
     }
 
     public func expire() {
-        guard policy.lifetime > 0, let oldest = clips.last(where: { !$0.pinned }),
-              now().timeIntervalSince(oldest.copiedAt) >= policy.lifetime else { return }
+        guard let nextExpiry, now() >= nextExpiry else { return }
         trim()
         persist()
     }
@@ -198,6 +203,7 @@ public final class ClipboardHistory {
     public func clear(includingPins: Bool = false) {
         let removed = clips.filter { includingPins || !$0.pinned }
         clips.removeAll { includingPins || !$0.pinned }
+        nextExpiry = nil
         if includingPins { boards.removeAll() }
         lastChange = board.changeCount
         if !removed.isEmpty { onRemove?(removed) }
@@ -290,7 +296,16 @@ public final class ClipboardHistory {
         return key
     }
 
-    // A paste should leave the history order, source and original timestamp intact.
+    /// Only move the existing card. Never recreate a deleted or expired clip.
+    public func markUsed(_ id: UUID) {
+        guard !isPaused, let index = clips.firstIndex(where: { $0.id == id }), index > 0 else { return }
+        var clip = clips.remove(at: index)
+        clip.lastUsedAt = now()
+        clip.revision = UUID()
+        clips.insert(clip, at: 0)
+        persist()
+    }
+
     public func preparePaste(_ text: String, target: pid_t?) -> PendingPaste? {
         preparePaste(ClipContent(text), target: target)
     }

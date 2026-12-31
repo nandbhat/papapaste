@@ -86,7 +86,7 @@ final class HistoryPanel: NSPanel {
     private var selection = Selection()
     private var clips: [Clip] = []
     private var feedback: PasteNotice?
-    private var onPaste: ((ClipContent) -> Bool)?
+    private var onPaste: ((ClipContent, UUID?) -> Bool)?
     weak var history: ClipboardHistory?
     var onEdit: ((Clip) -> Void)?
     var isEditing: Bool { selection.draft != nil }
@@ -202,7 +202,7 @@ final class HistoryPanel: NSPanel {
         title = "PapaPaste Clipboard History"
     }
 
-    func show(_ clips: [Clip], paused: Bool, canPaste: Bool, startStack: @escaping () -> Void, onPaste: @escaping (ClipContent) -> Bool) {
+    func show(_ clips: [Clip], paused: Bool, canPaste: Bool, startStack: @escaping () -> Void, onPaste: @escaping (ClipContent, UUID?) -> Bool) {
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) })
                 ?? NSScreen.main else { return }
         self.clips = clips
@@ -265,7 +265,9 @@ final class HistoryPanel: NSPanel {
             }
             return
         }
-        paste(text)
+        let ids = selection.marked.ids
+        let source = ids.isEmpty ? clips[selection.index].id : (ids.count == 1 ? ids.first : nil)
+        paste(text, source: source)
     }
 
     private func explain(_ message: String) {
@@ -273,9 +275,9 @@ final class HistoryPanel: NSPanel {
         feedback = PasteNotice(message: message, anchor: frame)
     }
 
-    private func paste(_ text: ClipContent) {
+    private func paste(_ text: ClipContent, source: UUID?) {
         guard text.filesAvailable else { explain("Original file unavailable"); return }
-        if onPaste?(text) == true { dismiss() }
+        if onPaste?(text, source) == true { dismiss() }
         else { explain("Couldn’t copy to the clipboard. Try again.") }
     }
 
@@ -349,7 +351,7 @@ final class HistoryPanel: NSPanel {
                       kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9]
         guard let position = digits.firstIndex(of: key) else { return false }
         if let index = selection.search.quickIndex(position + 1) {
-            paste(clips[index].content)
+            paste(clips[index].content, source: clips[index].id)
         } else {
             NSSound.beep()
         }
@@ -680,8 +682,10 @@ private struct HistoryStrip: View {
                             }
                             .id(index)
                     }
-                }.padding(.horizontal, 22).padding(.vertical, 6)
+                }.padding(.vertical, 6)
             }
+            // Keep the gutter outside the scrolling content, including after a search.
+            .padding(.horizontal, 22)
             .onChange(of: selection.search.results) { results in
                 if let first = results.first { proxy.scrollTo(first, anchor: .leading) }
             }

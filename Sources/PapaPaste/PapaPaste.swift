@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var captureNotice: PasteNotice?
     private var settingsWindow: NSWindow?
     private var welcomeWindow: NSWindow?
+    private var changesWindow: NSWindow?
     private let welcomeKey = "hasSeenWelcome"
     private let policyKey = "historyPolicy"
     private var removalRevision = 0
@@ -206,10 +207,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let permitted = automatic && target != NSRunningApplication.current && DirectPaste.allowed
             switch pending.finish(frontmost: NSWorkspace.shared.frontmostApplication?.processIdentifier,
                                   allowed: permitted, focusMatches: { focus?.matches() ?? true }, send: DirectPaste.send) {
-            case .sent: return true
+            case .sent: break
             case .clipboardChanged, .alreadyFinished: return false
-            case .copied: copied = true; return true
+            case .copied: copied = true
             }
+            if case .remaining = delivery { return true }
+            if let clip = clipboard.clips.first(where: { $0.content == text }) {
+                clipboard.markUsed(clip.id)
+            }
+            return true
         }
         notice?.orderOut(nil)
         if copied {
@@ -237,7 +243,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let focus = canPaste ? target.flatMap { PasteFocus(pid: $0.processIdentifier) } : nil
         panel.show(history.clips, paused: history.isPaused,
                    canPaste: canPaste,
-                   startStack: { [weak self] in self?.toggleStack() }) { [weak self] text in
+                   startStack: { [weak self] in self?.toggleStack() }) { [weak self] text, source in
             guard let self, let pending = self.history.preparePaste(text, target: target?.processIdentifier)
             else { return false }
             if self.stack.active && (!canPaste || !DirectPaste.allowed) { self.manualOnly = true }
@@ -250,7 +256,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     NSApp.keyWindow == nil && self.removalRevision == revision
                 switch pending.finish(frontmost: NSWorkspace.shared.frontmostApplication?.processIdentifier,
                                       allowed: allowed, focusMatches: { focus?.matches() ?? true }, send: DirectPaste.send) {
-                case .sent, .alreadyFinished: break
+                case .sent: break
+                case .alreadyFinished: return
                 case .copied:
                     if self.stack.active {
                         self.manualOnly = true
@@ -259,7 +266,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     self.notice = PasteNotice(message: "Copied · Press ⌘V to paste", anchor: anchor)
                 case .clipboardChanged:
                     self.notice = PasteNotice(message: "Clipboard changed · Paste cancelled", anchor: anchor)
+                    return
                 }
+                if let source { self.history.markUsed(source) }
             }
             return true
         }
@@ -288,6 +297,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         if needsSetup {
             _ = add("Set Up PapaPaste…", #selector(showWelcome))
+            _ = add("What’s New…", #selector(showChanges))
             _ = add("Quit PapaPaste", #selector(quit), key: "q")
             return
         }
@@ -306,6 +316,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         _ = add("History & Privacy…", #selector(openSettings), key: ",")
         _ = add("Getting Started…", #selector(showWelcome))
+        _ = add("What’s New…", #selector(showChanges))
         if history.storageFailed { _ = add("Storage error · Check History & Privacy") }
         _ = add(history.isPaused ? "Resume Capture" : "Pause Capture", #selector(togglePause))
         menu.addItem(.separator())
@@ -331,6 +342,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         _ = add("Quit PapaPaste", #selector(quit), key: "q")
     }
+
+    @objc private func showChanges() {
+        NSApp.activate(ignoringOtherApps: true)
+        if let window = changesWindow, window.isVisible {
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
+        let view = WhatsNewView(releases: ReleaseNotes.load()) { [weak self] in
+            self?.changesWindow?.close()
+        }
+        let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+        window.styleMask = [.titled, .closable]
+        window.title = "What’s New in PapaPaste"
+        window.isReleasedWhenClosed = false
+        window.center()
+        changesWindow = window
+        window.makeKeyAndOrderFront(nil)
+    }
+
     @objc private func showWelcome() {
         NSApp.activate(ignoringOtherApps: true)
         if let window = welcomeWindow, window.isVisible { window.makeKeyAndOrderFront(nil); return }

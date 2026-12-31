@@ -45,6 +45,20 @@ extension HistoryChecks {
         history = reopen()
         precondition(history.items == ["ordinary\n🍃", "another"] && history.clips[0].id == id)
 
+        // Reuse changes display order, but never extends retention or changes the source.
+        let earlier = history.clips[1]
+        clock.addTimeInterval(1)
+        history.markUsed(earlier.id)
+        precondition(history.items == ["another", "ordinary\n🍃"])
+        history = reopen()
+        precondition(history.clips[0].id == earlier.id && history.clips[0].copiedAt == earlier.copiedAt)
+        history.markUsed(id)
+        precondition(history.clips[0].id == id && history.clips[0].bundleID == "test.notes")
+        history.togglePause()
+        history.markUsed(earlier.id)
+        precondition(history.clips[0].id == id)
+        history.togglePause()
+
         var order = OrderedSelection()
         for clip in history.clips { order.toggle(clip.id) }
         var stack = PasteStack()

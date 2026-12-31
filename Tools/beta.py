@@ -55,15 +55,43 @@ def readme(text, beta):
     return updated
 
 
-def notes(beta, sha):
-    previous = output("git", "tag", "--merged", f"{sha}^", "--sort=-version:refname")
-    start = next((t for t in previous.splitlines() if TAG.fullmatch(t)), None)
-    span = f"{start}..{sha}" if start else sha
-    changes = output("git", "log", "--first-parent", "--format=- %s (%h)",
-                     "--invert-grep", "--grep=^Link v.* in README ", span)
-    return (f"{download_line(beta)}\n\n### Changes\n\n{changes}\n\n"
-            "Quit PapaPaste, CocoPaste or psst before installing. Open the DMG and drag "
-            "PapaPaste into Applications. Press **⇧⌘V** for history or **⇧⌘C** for Paste Stack.\n\n"
+def changelog(text, beta=None):
+    """Read the same plain-language entries for the app and GitHub."""
+    entries = {}
+    current = None
+    for line in text.splitlines():
+        if not line.strip() or line.startswith("# "):
+            continue
+        if line.startswith("## "):
+            current = line[3:].strip()
+            if not TAG.fullmatch("v" + current) or current in entries:
+                raise ValueError(f"Invalid or duplicate changelog version: {current}")
+            entries[current] = []
+        elif current and line.startswith("- ") and line[2:].strip():
+            entries[current].append(line[2:].strip())
+        else:
+            raise ValueError(f"Expected a version or bullet in CHANGELOG.md: {line}")
+    if not entries or not all(entries.values()):
+        raise ValueError("Each changelog version needs a note")
+
+    def key(version):
+        base, number = TAG.fullmatch("v" + version).groups()
+        return tuple(map(int, base.split(".") + [number]))
+
+    if beta:
+        entries.setdefault(beta, ["No changes were listed for this update."])
+    return [{"version": v.split("-")[0], "beta": key(v)[-1], "changes": entries[v]}
+            for v in sorted(entries, key=key, reverse=True) if not beta or key(v) <= key(beta)]
+
+
+def notes(beta):
+    current = changelog(Path("CHANGELOG.md").read_text(), beta)[0]
+    changes = "\n".join("- " + line for line in current["changes"])
+    dmg = f"PapaPaste-{beta}-arm64.dmg"
+    return (f"### What’s new in Beta {current['beta']}\n\n{changes}\n\n"
+            f"**[Download for Mac]({URL}/download/v{beta}/{dmg})** · Apple silicon · macOS 13+\n\n"
+            "Quit your previous copy, open the DMG and drag PapaPaste into Applications. "
+            "Open PapaPaste and press **⇧⌘V** to see your clipboard history.\n\n"
             "This beta is ad hoc signed and has no Apple notarization. "
             "The attached SHA-256 file lets you verify the download.")
 
@@ -102,7 +130,7 @@ def publish(beta):
         raise RuntimeError("Tag already exists without a corresponding prerelease")
     else:
         run("gh", "release", "create", tag, *files, "--target", sha, "--prerelease",
-            "--latest=false", "--title", f"PapaPaste {beta} for Mac", "--notes", notes(beta, sha))
+            "--latest=false", "--title", f"PapaPaste {beta} for Mac", "--notes", notes(beta))
 
     release = json.loads(output("gh", "api", f"{endpoint}/tags/{tag}"))
     assets = {a["name"] for a in release["assets"] if a["state"] == "uploaded" and a["size"] > 0}
@@ -124,7 +152,11 @@ def publish(beta):
 if __name__ == "__main__":
     if sys.argv[1:] == ["version"]:
         print("beta=" + version())
+    elif sys.argv[1:] == ["changelog"]:
+        number = os.environ.get("PAPAPASTE_BUILD_NUMBER")
+        beta = Path("VERSION").read_text().strip() + "-beta." + number if number else None
+        print(json.dumps(changelog(Path("CHANGELOG.md").read_text(), beta)))
     elif len(sys.argv) == 3 and sys.argv[1] == "publish":
         publish(sys.argv[2])
     else:
-        sys.exit("Usage: beta.py version | publish VERSION")
+        sys.exit("Usage: beta.py version | changelog | publish VERSION")

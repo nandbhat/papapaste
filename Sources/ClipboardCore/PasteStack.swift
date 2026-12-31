@@ -1,6 +1,6 @@
 import Foundation
 
-/// A repeated copy is a distinct row, even when history groups the two copies.
+/// Keep the first occurrence of each complete clipboard value in paste order.
 public struct PasteStack {
     public struct Entry: Identifiable {
         public let id = UUID()
@@ -34,7 +34,8 @@ public struct PasteStack {
     }
 
     public mutating func start(contents selection: [ClipContent], separator: String = "\n") {
-        entries = selection.map { Entry(content: $0) }
+        var seen = Set<ClipContent>()
+        entries = selection.filter { seen.insert($0).inserted }.map { Entry(content: $0) }
         self.separator = separator
         collecting = selection.isEmpty
         previous = nil
@@ -45,11 +46,13 @@ public struct PasteStack {
     }
 
     public mutating func collect(_ value: ClipContent) {
-        guard collecting, !value.text.isEmpty else { return }
+        guard collecting, !value.text.isEmpty, !entries.contains(where: { $0.content == value }) else { return }
         let entry = Entry(content: value)
         entries.append(entry)
         // Undoing an earlier drag or skip must preserve subsequent copies.
-        previous?.append(entry)
+        if previous?.contains(where: { $0.content == value }) == false {
+            previous?.append(entry)
+        }
     }
 
     public mutating func move(_ id: UUID, toGap gap: Int) {

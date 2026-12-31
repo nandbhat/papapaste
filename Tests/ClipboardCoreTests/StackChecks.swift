@@ -22,15 +22,16 @@ extension HistoryChecks {
         collect("first")
         collect("")
         collect("last")
+        stack.collect("first")
         precondition(history.items == ["last", "first", "before"])
-        precondition(stack.items == ["first", "first", "last"])
+        precondition(stack.items == ["first", "last"])
 
         let firstID = stack.entries[0].id
         let secondID = stack.entries[1].id
         precondition(firstID != secondID)
         board.writable = false
         precondition(!stack.advance { history.preparePaste($0, target: 10) != nil })
-        precondition(stack.items.count == 3 && stack.next == "first")
+        precondition(stack.items.count == 2 && stack.next == "first")
         precondition(stack.entries.first?.id == firstID)
         board.writable = true
         var sent: [String] = []
@@ -43,14 +44,12 @@ extension HistoryChecks {
         }
 
         precondition(stack.advance(deliver: dispatch))
-        precondition(stack.entries.first?.id == secondID && stack.next == "first")
-        precondition(!stack.collecting && stack.items.count == 2 && history.poll() == nil)
+        precondition(stack.entries.first?.id == secondID && stack.next == "last")
+        precondition(!stack.collecting && stack.items.count == 1 && history.poll() == nil)
         collect("during playback")
         precondition(stack.advance(deliver: dispatch))
-        precondition(stack.next == "last")
-        precondition(stack.advance(deliver: dispatch))
         precondition(!stack.active && !stack.advance(deliver: dispatch))
-        precondition(sent == ["first", "first", "last"])
+        precondition(sent == ["first", "last"])
 
         let clips = history.clips
         var order = OrderedSelection()
@@ -73,7 +72,8 @@ extension HistoryChecks {
 extension HistoryChecks {
     static func testStackControls() {
         var stack = PasteStack()
-        stack.start(["A", "B", "A", "C"], separator: " • ")
+        stack.start(["A", "B", "A", "D", "C"], separator: " • ")
+        precondition(stack.items == ["A", "B", "D", "C"])
         let ids = stack.entries.map(\.id)
         precondition(ids[0] != ids[2])
         stack.move(ids[2], toGap: 0)
@@ -82,11 +82,11 @@ extension HistoryChecks {
         precondition(stack.entries.map(\.id) == ids && !stack.canUndo)
 
         stack.move(ids[0], toGap: 4)
-        precondition(stack.items == ["B", "A", "C", "A"])
+        precondition(stack.items == ["B", "D", "C", "A"])
         stack.move(ids[0], toGap: 5)
         precondition(!stack.advance(.remaining) { _ in false })
         precondition(!stack.advance(.row(ids[2])) { _ in false })
-        precondition(stack.items == ["B", "A", "C", "A"])
+        precondition(stack.items == ["B", "D", "C", "A"])
         stack.undo()
         precondition(stack.entries.map(\.id) == ids)
 
@@ -99,14 +99,14 @@ extension HistoryChecks {
         precondition(stack.entries.map(\.id) == [ids[0], ids[1], ids[3]])
         precondition(!stack.advance(.row(ids[2]), deliver: deliver))
         stack.undo()
-        precondition(stack.entries.map(\.id) == ids && output == ["A"])
+        precondition(stack.entries.map(\.id) == ids && output == ["D"])
         stack.skip()
-        precondition(stack.items == ["B", "A", "C"])
+        precondition(stack.items == ["B", "D", "C"])
         stack.move(ids[3], toGap: 0)
         precondition(stack.advance(.remaining, deliver: deliver))
-        precondition(output == ["A", "C • B • A"] && !stack.active && stack.canUndo)
+        precondition(output == ["D", "C • B • D"] && !stack.active && stack.canUndo)
         stack.undo()
-        precondition(stack.items == ["C", "B", "A"] && stack.active && !stack.canUndo)
+        precondition(stack.items == ["C", "B", "D"] && stack.active && !stack.canUndo)
         stack.cancel()
         stack.undo()
         precondition(!stack.active && !stack.canUndo)
@@ -116,6 +116,7 @@ extension HistoryChecks {
         stack.collect("two")
         stack.skip()
         stack.collect("three")
+        stack.collect("one")
         stack.undo()
         precondition(stack.items == ["one", "two", "three"] && stack.collecting)
         precondition(stack.advance(.remaining, deliver: deliver))

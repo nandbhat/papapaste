@@ -25,6 +25,8 @@ Every push to main, including a merge, runs the macOS checks. After the checks p
 
 The release uses the three-part version in `VERSION`. The next beta number follows the highest existing beta tag for that version and becomes the app’s build number. For example, `v0.2.1-beta.3` is followed by `v0.2.1-beta.4`. Update `VERSION` before starting a new series. Fetch tags before checking the next version locally with `python3 Tools/beta.py version`.
 
+Before pushing, add a heading such as `## 0.2.1-beta.5` to [CHANGELOG.md](CHANGELOG.md). Use the next version printed by `python3 Tools/beta.py version`. Write short, plain-language bullets starting with `- ` about what people can do or what was fixed. The app and GitHub read the same entries. A beta without an entry says no changes were listed. Run `python3 -B Tools/test_beta.py` to check the format.
+
 After publication the bot commits the download and release notes links to main. Pull those changes before your next push. If a newer push has arrived, its workflow owns the link update. A rerun of a published commit keeps its original tag and assets. If packaging or publication fails, check the Actions log and rerun the workflow. The release job needs permission to write repository contents and push the README update to main.
 
 For a local test, run `./build-dmg.sh 0.2.1-beta.4` with the intended version. The output is under `.build/`. Automated betas are ad hoc signed and are not notarized. For Developer ID distribution, set `PAPAPASTE_SIGN_IDENTITY` locally, notarize and staple separately, then test a fresh install and an upgrade.
@@ -69,7 +71,7 @@ Contributions are distributed under the [MIT license](LICENSE).
 
 ### Selection and stack feedback
 
-Mark and unmark clips, including a Shift-click range, and verify the bottom-right numbers. Re-mark clips in a different order and check the resulting Paste All or stack order. Repeat with Reduce Motion enabled. Collect more than five entries including two identical copies. Verify that the indicator shows the count without any clip contents. Check the ⌘V hint with Direct Paste and Copy Next without it. Expand the stack, scroll to the end, then advance. Check that the new Next row comes into view and the count drops once. Move the stack to the bottom of a display and verify that manual paste reminders remain visible. Retry a failed paste and check that the old error disappears. Complete or cancel the stack and verify the indicator closes. A new stack should start collapsed.
+Mark and unmark clips, including a Shift-click range, and verify the bottom-right numbers. Re-mark clips in a different order and check the resulting Paste All or stack order. Repeat with Reduce Motion enabled. Collect more than five entries including two identical copies. Confirm that the repeated item occupies just one row. Verify that the indicator shows the count without any clip contents. Check the ⌘V hint with Direct Paste and Copy Next without it. Expand the stack, scroll to the end, then advance. Check that the new Next row comes into view and the count drops once. Move the stack to the bottom of a display and verify that manual paste reminders remain visible. Retry a failed paste and check that the old error disappears. Complete or cancel the stack and verify the indicator closes. A new stack should start collapsed.
 
 ### Media checks
 

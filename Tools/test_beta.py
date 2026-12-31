@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from beta import choose_version, readme
+from beta import changelog, choose_version, notes, readme
 
 
 class BetaTests(unittest.TestCase):
@@ -15,6 +15,24 @@ class BetaTests(unittest.TestCase):
         for base in ["0.2.1", "0.2.1-beta.3", "0.2", "0.2.1\nbeta=other"]:
             with self.assertRaises(ValueError):
                 choose_version(base, ["v0.2.1"], [])
+
+    def test_changelog(self):
+        text = "## 0.2.1-beta.9\n- Older.\n## 0.2.1-beta.10\n- First.\n- Second."
+        self.assertEqual([r["beta"] for r in changelog(text)], [10, 9])
+        self.assertEqual(changelog(text, "0.2.1-beta.9")[0]["changes"], ["Older."])
+        self.assertEqual(changelog(text, "0.2.1-beta.10")[0]["changes"], ["First.", "Second."])
+        self.assertIn("No changes were listed", changelog(text, "0.2.1-beta.11")[0]["changes"][0])
+        for invalid in ["", "## broken", "## 0.2.1-beta.5", text + "\n" + text]:
+            with self.assertRaises(ValueError):
+                changelog(invalid)
+
+    def test_release_notes_match_app(self):
+        entries = changelog(Path("CHANGELOG.md").read_text())
+        for entry in entries:
+            body = notes(f"{entry['version']}-beta.{entry['beta']}")
+            bullets = [line[2:] for line in body.splitlines() if line.startswith("- ")]
+            self.assertEqual(bullets, entry["changes"])
+            self.assertNotRegex(body, r"\([a-f0-9]{7,40}\)")
 
     def test_readme(self):
         original = Path("README.md").read_text()

@@ -7,6 +7,7 @@ app=.build/PapaPaste.app
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 swift Tools/LogoIcon.swift "$app/Contents/Resources/PapaPaste.icns" Assets/PapaPaste-icon.png
 cp Assets/PapaPaste-menu.png "$app/Contents/Resources/PapaPaste-menu.png"
+python3 Tools/beta.py changelog > "$app/Contents/Resources/Changes.json"
 cp LICENSE "$app/Contents/Resources/LICENSE"
 cp "$bin/PapaPaste" "$app/Contents/MacOS/PapaPaste"
 cat > "$app/Contents/Info.plist" <<'PLIST'

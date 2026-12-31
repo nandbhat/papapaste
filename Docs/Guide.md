@@ -6,6 +6,8 @@ On a fresh installation, choose whether to save encrypted history and click **Ge
 
 Copy text after launch. Click the PapaPaste icon in the menu bar to see up to ten recent clips. Choose a preview to copy the original clip again. Use ⌘V in the destination app. The menu also lets you pause capture, clear history or quit.
 
+Choose **What’s New…** in the PapaPaste menu to read about this and previous versions. These [release notes](../CHANGELOG.md) work offline in the app.
+
 ## Upgrading from psst or CocoPaste
 
 Save any clips you want to keep from a memory-only session, then quit psst or CocoPaste. Drag PapaPaste into Applications and open it. Check your saved clips and settings before removing the previous app. Keep the original Application Support folder and Keychain entry in place.
@@ -82,7 +84,7 @@ Without Accessibility access, **Copy All** places the combined result on the cli
 Paste several clips in order without switching back to the app you copied them from. The small indicator shows how many clips are ready. Your clips stay hidden until you expand it.
 
 - **From history** — Open ⇧⌘V, mark clips and arrange them in paste order. After marking at least one clip, choose **Start Stack** from the **…** menu or press ⇧⌘C. Each clip stays separate regardless of the Paste All separator.
-- **From new copies** — Press ⇧⌘C with no clips marked, or choose Collect Paste Stack from the menu. Copy items in the order you need them. Repeats count separately. The first paste or Copy Next stops collection.
+- **From new copies** — Press ⇧⌘C with no clips marked, or choose Collect Paste Stack from the menu. Copy items in the order you need them. An exact repeat keeps its first position in the stack. Plain and formatted versions stay separate. The first paste or Copy Next stops collection.
 
 With Direct Paste enabled, wait for **⌘V to paste next**. Press ⌘V in each field. For example, after copying a name and an email, press ⌘V, Tab, then ⌘V. If you see **Copy Next** instead, click it before each ⌘V. Copy Next advances immediately.
 
@@ -90,7 +92,7 @@ With Direct Paste enabled, wait for **⌘V to paste next**. Press ⌘V in each f
 
 Click the down arrow to see the remaining clips and controls. Click the up arrow to hide them again.
 
-- Drag a row to change the order. Repeated copies have separate rows.
+- Drag a row to change the order.
 - Double-click the text in any row or click its action button to paste that item out of turn. In manual mode this copies the item. The rest stay in order.
 - Skip removes the next row without changing the clipboard.
 - Paste All sends the remaining rows together. Copy All does the same for manual pasting. For text rows, Paste All uses newlines.
@@ -108,7 +110,7 @@ To enable direct paste, choose **Open Accessibility Settings for Direct Paste…
 
 Without access, PapaPaste copies the selected content, closes the panel and shows a reminder to press ⌘V. Menu bar previews always copy only.
 
-With access, PapaPaste places the selection on the system clipboard, closes the panel and sends ⌘V to the app that was in front when the panel opened. It checks the clipboard revision and frontmost app again before sending. When the target exposes a focused Accessibility element or window, PapaPaste also checks that it still matches. A focus change falls back to manual paste. Some apps expose only the window or process. PapaPaste cannot confirm that the recipient accepted the shortcut. The selected content stays on the clipboard. Using the panel preserves clip order and timestamps.
+With access, PapaPaste places the selection on the system clipboard, closes the panel and sends ⌘V to the app that was in front when the panel opened. It checks the clipboard revision and frontmost app again before sending. When the target exposes a focused Accessibility element or window, PapaPaste also checks that it still matches. A focus change falls back to manual paste. Some apps expose only the window or process. PapaPaste cannot confirm that the recipient accepted the shortcut. The selected content stays on the clipboard. Using a single clip moves it to the front of history without changing its original copy time. Pasting a stack advances the queue in the order you chose.
 
 ## Privacy and retention
 

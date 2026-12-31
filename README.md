@@ -30,4 +30,4 @@ macOS may block this beta because it hasn’t been signed with Developer ID or n
 
 Your history stays on your Mac. By default, quitting PapaPaste clears it. Turn on [encrypted history](Docs/Guide.md#privacy-and-retention) to keep clips between sessions. Pause capture from the menu bar before copying secrets.
 
-[User guide](Docs/Guide.md) · [Report a bug](https://github.com/nandbhat/papapaste/issues/new) · [Build from source](CONTRIBUTING.md#build-and-test) · [MIT license](LICENSE)
+[What’s new](CHANGELOG.md) · [User guide](Docs/Guide.md) · [Report a bug](https://github.com/nandbhat/papapaste/issues/new) · [Build from source](CONTRIBUTING.md#build-and-test) · [MIT license](LICENSE)

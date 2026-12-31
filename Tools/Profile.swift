@@ -176,6 +176,18 @@ private extension HistoryPanel {
         precondition(selection.search.results.count == 3 && isVisible)
         press(kVK_Escape)
         precondition(!isVisible)
+        // Quick paste must promote the filtered clip, not the cursor or a marked clip.
+        clips = history.clips
+        selection.filter(clips, query: "Fern", source: .all)
+        selection.marked.toggle(clips[0].id)
+        let expected = clips[2].id
+        onPaste = { value, source in
+            precondition(source == expected && value.text == "Fern Alpha")
+            history.markUsed(expected)
+            return true
+        }
+        press(kVK_ANSI_2, flags: .command)
+        precondition(history.clips.first?.id == expected && history.clips.count == 3)
         print("Panel keyboard checks passed")
     }
 }
